@@ -96,6 +96,7 @@ service cloud.firestore {
              data.authorName.size() >= 1 &&
              data.authorName.size() <= 80 &&
              isValidOptionalPhotoUrl(data, 'authorPhotoUrl') &&
+             (!('praise' in data) || (data.praise is string && data.praise.size() <= 280)) &&
              data.title is string &&
              data.title.size() >= 1 &&
              data.title.size() <= 80 &&
@@ -189,7 +190,7 @@ service cloud.firestore {
                          'viewCount', 'createdAt', 'updatedAt'
                        ]) &&
                        incoming().keys().hasOnly([
-                         'authorId', 'authorName', 'authorPhotoUrl', 'title',
+                         'authorId', 'authorName', 'authorPhotoUrl', 'praise', 'title',
                          'description', 'category', 'filter', 'imageData',
                          'bundledResKey', 'aspectRatio', 'visibility',
                          'allowedViewerIds', 'likeCount', 'commentCount',

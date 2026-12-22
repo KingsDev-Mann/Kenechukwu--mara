@@ -2,6 +2,9 @@
 declare(strict_types=1);
 require __DIR__ . '/lib.php';
 db();
+$poems = json_decode((string) file_get_contents(__DIR__ . '/poems.json'), true) ?: [];
+$poemIndex = $poems === [] ? 0 : (int) (floor(time() / 86400) % count($poems));
+$todayPoem = $poems[$poemIndex] ?? ['title' => 'Today’s confession', 'text' => 'Mara, your style turns every ordinary day into a reason to believe in love.'];
 header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: DENY');
 header('Referrer-Policy: same-origin');
@@ -100,7 +103,20 @@ header("Content-Security-Policy: default-src 'self'; script-src 'self' https://w
     .feature-list { display:grid; gap:13px; margin-top:18px; }
     .feature-item { display:flex; gap:11px; color:var(--muted); line-height:1.45; font-size:.88rem; }
     .feature-item b { color:var(--rose); }
-    @media (max-width:850px) { .auth-layout, .dashboard-grid { grid-template-columns:1fr; } .auth-copy { padding-top:20px; } .auth-copy h1 { font-size:3.5rem; } .welcome-row { align-items:flex-start; flex-direction:column; } }
+    .romance-gallery { margin-top:28px; }
+    .romance-gallery h2 { margin-bottom:8px; }
+    .romance-grid { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:16px; margin-top:18px; }
+    .romance-frame { position:relative; min-height:270px; overflow:hidden; border-radius:18px; background:#3a2822; }
+    .romance-frame img { display:block; width:100%; height:100%; min-height:270px; object-fit:cover; opacity:.92; }
+    .romance-frame::after { content:"♡"; position:absolute; top:12px; right:14px; z-index:1; color:#fff; font-size:1.3rem; text-shadow:0 2px 12px rgba(0,0,0,.5); }
+    .romance-frame figcaption { position:absolute; z-index:2; left:12px; right:12px; bottom:12px; padding:11px 12px; border:1px solid rgba(255,255,255,.24); border-radius:12px; color:#fffaf6; background:linear-gradient(180deg,rgba(35,20,16,.08),rgba(35,20,16,.78)); font:500 .78rem/1.35 'DM Sans',sans-serif; }
+    .daily-poem { position:relative; overflow:hidden; margin-top:28px; padding:30px; border-radius:22px; color:#fffaf6; background:linear-gradient(135deg,#34241f,#8d5143 52%,#c98368); box-shadow:0 18px 50px rgba(80,43,32,.16); }
+    .daily-poem::after { content:"✦"; position:absolute; right:6%; top:8%; color:rgba(255,255,255,.18); font-size:7rem; }
+    .daily-poem .eyebrow { color:#f6cfc0; }
+    .daily-poem h2 { margin:7px 0 15px; font:600 2rem/1 'Playfair Display',Georgia,serif; }
+    .daily-poem blockquote { position:relative; z-index:1; max-width:760px; margin:0; white-space:pre-line; font:500 1.3rem/1.45 'Playfair Display',Georgia,serif; }
+    .daily-poem small { display:block; position:relative; z-index:1; margin-top:18px; color:#f6cfc0; text-transform:uppercase; letter-spacing:.1em; }
+    @media (max-width:850px) { .auth-layout, .dashboard-grid { grid-template-columns:1fr; } .auth-copy { padding-top:20px; } .auth-copy h1 { font-size:3.5rem; } .welcome-row { align-items:flex-start; flex-direction:column; } .romance-grid { grid-template-columns:1fr 1fr; } }
     @media (max-width:560px) { .app-header { padding:16px 20px; } .signed-user { display:none; } .app-main { width:min(100% - 28px, 1180px); padding-top:28px; } .login-card, .dashboard-card { border-radius:20px; } .login-card { padding:22px; } .messages { min-height:390px; padding:15px; } .message { max-width:92%; } }
   </style>
 </head>
@@ -125,6 +141,15 @@ header("Content-Security-Policy: default-src 'self'; script-src 'self' https://w
         <section class="dashboard-card chat-card"><div class="chat-head"><div><p class="eyebrow">DIRECT LINE</p><h2 id="chatTitle">Chat with Juliet</h2></div><span class="presence">Private</span></div><div class="messages" id="messages"><div class="empty-chat">Your conversation is ready. Send a message, a picture, or a voice note.</div></div><form class="composer" id="messageForm"><textarea id="messageBody" name="body" maxlength="4000" placeholder="Write something soft…"></textarea><div class="composer-row"><div class="composer-tools"><label class="tool-button attachment-label">Attach<input id="attachmentInput" type="file" accept="image/*,audio/*,.pdf,.txt"></label><button class="tool-button" id="recordButton" type="button">Record voice</button><span class="attachment-name" id="attachmentName"></span><span class="recording-status" id="recordingStatus"></span></div><button class="send-button" id="sendButton" type="submit">Send</button></div></form></section>
         <aside class="side-stack"><section class="dashboard-card profile-card"><p class="eyebrow">YOUR PROFILE</p><h2 id="profileName">Romeo</h2><p id="profileCopy">Your dashboard is connected to the private conversation.</p><div class="profile-list"><div class="profile-item"><span>Username</span><strong id="profileUsername">romeo</strong></div><div class="profile-item"><span>Access</span><strong>Private member</strong></div><div class="profile-item"><span>Storage</span><strong>SQLite vault</strong></div></div></section><section class="dashboard-card"><p class="eyebrow">WHAT’S INSIDE</p><h2>Keep it close</h2><div class="feature-list"><div class="feature-item"><b>✦</b><span>Send text, photos, documents, and audio recordings.</span></div><div class="feature-item"><b>✦</b><span>Messages and attachments are stored in the same SQLite vault.</span></div><div class="feature-item"><b>✦</b><span>Only the two authenticated dashboard users can read the conversation.</span></div></div></section></aside>
       </div>
+      <section class="dashboard-card romance-gallery"><p class="eyebrow">MARA, THIS IS FOR YOU</p><h2>Every frame deserves a praise.</h2><p class="card-copy">Your dressing, your colours, and the way you carry yourself keep turning photographs into love letters.</p><div class="romance-grid">
+        <figure class="romance-frame"><img src="assets/aistudio/IMG-20261222-WA0063_d4f3ed97.jpg" alt="Mara in terracotta tones"><figcaption>That terracotta tone was made for you; your dressing has its own sunrise.</figcaption></figure>
+        <figure class="romance-frame"><img src="assets/aistudio/IMG-20261222-WA0065_a6382c42.jpg" alt="Mara in golden light"><figcaption>Your golden-hour styling is proof that elegance can laugh.</figcaption></figure>
+        <figure class="romance-frame"><img src="assets/aistudio/IMG-20261222-WA0072_a64b4d51.jpg" alt="Mara in blue stripes"><figcaption>The blue stripes look lovely, but your calm confidence is the real pattern.</figcaption></figure>
+        <figure class="romance-frame"><img src="assets/aistudio/IMG-20261222-WA0074_0e1b9a94.jpg" alt="Mara in a soft glow"><figcaption>You wear softness like a crown, and every camera knows it.</figcaption></figure>
+        <figure class="romance-frame"><img src="assets/aistudio/IMG-20261222-WA0079_a60eeb5a.jpg" alt="Mara in denim"><figcaption>That denim look is effortless; your smile is the detail nobody can copy.</figcaption></figure>
+        <figure class="romance-frame"><img src="assets/aistudio/IMG-20261222-WA0082_d8e72bb0.jpg" alt="Mara in rust chic"><figcaption>Rust chic on you is not a colour; it is a whole confession of taste.</figcaption></figure>
+      </div></section>
+      <section class="daily-poem"><p class="eyebrow">THE DAILY CONFESSION</p><h2><?= htmlspecialchars((string) $todayPoem['title'], ENT_QUOTES) ?></h2><blockquote><?= htmlspecialchars((string) $todayPoem['text'], ENT_QUOTES) ?></blockquote><small>One of 200 poems, chosen for Mara today.</small></section>
     </section>
   </main>
 </div>
