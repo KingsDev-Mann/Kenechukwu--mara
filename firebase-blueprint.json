@@ -26,6 +26,16 @@
         }
       }
     },
+    "chatMessages": {
+      "path": "/chatMessages/{messageId}",
+      "description": "Private text chat for the verified Mara room account, with local preview fallback.",
+      "properties": {
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "body": { "type": "string", "minLength": 1, "maxLength": 1200 },
+        "createdAt": { "type": "timestamp" }
+      }
+    },
     "posts": {
       "path": "/posts/{postId}",
       "description": "Gallery frames with filters, timestamps, visibility controls, and engagement counters.",

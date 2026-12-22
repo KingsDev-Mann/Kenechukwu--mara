@@ -11,6 +11,10 @@
   <link rel="stylesheet" href="style.css">
   <style>
     .account-bar { display:flex; align-items:center; gap:12px; }
+    .room-tools { display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+    .theme-picker, .chat-toggle { border:1px solid rgba(35,31,27,.14); border-radius:999px; background:rgba(255,250,246,.72); color:var(--ink,#28231f); padding:9px 12px; font-size:.78rem; cursor:pointer; }
+    .theme-picker select { border:0; outline:0; background:transparent; color:inherit; cursor:pointer; }
+    .chat-toggle { background:var(--ink,#28231f); color:#fffaf6; }
     .account-name { color:var(--muted, #6f6a62); font-size:.86rem; max-width:170px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .post-panel { margin:0 auto 72px; max-width:900px; padding:28px; border:1px solid rgba(35,31,27,.12); border-radius:22px; background:#fffaf5; box-shadow:0 14px 45px rgba(54,38,23,.06); }
     .post-panel[hidden], .live-posts[hidden] { display:none; }
@@ -68,6 +72,29 @@
     .live-post-card .live-image img { display:block; }
     .live-post-card .image-praise { bottom:10px; }
     .live-post-card .love-button { top:9px; }
+    .chat-mode { max-width:900px; margin:0 auto 72px; padding:28px; border:1px solid rgba(35,31,27,.12); border-radius:24px; background:rgba(255,250,246,.78); box-shadow:0 14px 45px rgba(54,38,23,.06); }
+    .chat-mode[hidden] { display:none; }
+    .chat-mode-head { display:flex; align-items:flex-start; justify-content:space-between; gap:18px; }
+    .chat-mode h2 { margin:0 0 8px; font:600 clamp(1.8rem,4vw,2.8rem)/1 'Playfair Display',Georgia,serif; }
+    .chat-mode-intro { margin:0; color:var(--muted,#6f6a62); line-height:1.6; }
+    .chat-status { color:#9b6657; font-size:.78rem; text-align:right; }
+    .chat-thread { display:grid; align-content:start; gap:10px; min-height:220px; max-height:360px; overflow:auto; margin:22px 0 14px; padding:16px; border-radius:18px; background:linear-gradient(180deg,rgba(255,255,255,.86),rgba(249,232,225,.65)); }
+    .chat-empty { padding:62px 18px; color:var(--muted,#6f6a62); text-align:center; }
+    .chat-bubble { max-width:78%; padding:11px 14px; border-radius:16px 16px 16px 4px; background:#fff; border:1px solid rgba(35,31,27,.1); line-height:1.45; white-space:pre-wrap; overflow-wrap:anywhere; }
+    .chat-bubble.mine { justify-self:end; border-radius:16px 16px 4px 16px; background:#f4ded3; border-color:transparent; }
+    .chat-bubble small { display:block; margin-top:5px; color:var(--muted,#6f6a62); font-size:.68rem; }
+    .chat-composer { display:flex; gap:10px; align-items:flex-end; }
+    .chat-composer textarea { flex:1; min-height:58px; resize:vertical; border:1px solid rgba(35,31,27,.16); border-radius:14px; padding:12px; background:#fff; color:var(--ink,#28231f); font:inherit; }
+    .chat-composer textarea:focus { outline:2px solid rgba(191,111,78,.28); border-color:#bf6f4e; }
+    .chat-send { border:0; border-radius:12px; padding:12px 16px; background:var(--ink,#28231f); color:#fff; cursor:pointer; font-weight:700; }
+    .chat-send:disabled { opacity:.5; cursor:wait; }
+    body[data-theme="moonlit"] { --ink:#f7e7e2; --muted:#d1b7bc; --cream:#17131d; --paper:#2a202d; --terracotta:#df9aab; --line:rgba(255,232,225,.18); background:radial-gradient(circle at 10% 0%,#47304e 0 18%,transparent 44%),linear-gradient(135deg,#17131d,#241a29 52%,#322037); color:var(--ink); }
+    body[data-theme="garden"] { --ink:#24322d; --muted:#667970; --cream:#eef3ec; --paper:#fbfdf8; --terracotta:#9a6b58; --line:rgba(36,50,45,.16); background:radial-gradient(circle at 10% 0%,#f5e6d6 0 18%,transparent 44%),linear-gradient(135deg,#eef3ec,#e4eee4 52%,#faf5ea); color:var(--ink); }
+    body[data-theme="sunset"] { --ink:#3c241e; --muted:#846154; --cream:#fff0e6; --paper:#fffaf5; --terracotta:#c45c4a; --line:rgba(60,36,30,.15); background:radial-gradient(circle at 10% 0%,#ffe0c4 0 18%,transparent 44%),linear-gradient(135deg,#fff0e6,#f8d8c9 52%,#fff8ed); color:var(--ink); }
+    body[data-theme="moonlit"] .theme-picker, body[data-theme="moonlit"] .chat-toggle, body[data-theme="moonlit"] .post-panel, body[data-theme="moonlit"] .chat-mode, body[data-theme="moonlit"] .about-us, body[data-theme="moonlit"] .gallery-section, body[data-theme="moonlit"] .image-modal-card { background-color:#2a202d; color:var(--ink); }
+    body[data-theme="moonlit"] .lede, body[data-theme="moonlit"] .section-note, body[data-theme="moonlit"] .about-copy, body[data-theme="moonlit"] .post-panel p, body[data-theme="moonlit"] .chat-mode-intro { color:var(--muted); }
+    body[data-theme="garden"] .theme-picker, body[data-theme="garden"] .chat-mode, body[data-theme="garden"] .about-us { background-color:#fbfdf8; }
+    @media (max-width:760px) { .room-tools { gap:6px; } .theme-picker { max-width:130px; } .chat-mode { padding:20px; } .chat-mode-head, .chat-composer { display:grid; } .chat-status { text-align:left; } .chat-send { justify-self:end; } }
     .about-us { max-width:1180px; margin:0 auto 72px; padding:58px 24px 52px; border:1px solid rgba(130,75,62,.12); border-radius:30px; text-align:center; background:rgba(255,250,246,.7); box-shadow:0 18px 55px rgba(80,43,32,.07); }
     .about-us h2 { margin:8px 0 14px; font:600 clamp(2.2rem,4vw,3.8rem)/1 'Playfair Display',Georgia,serif; }
     .about-us .about-copy { max-width:650px; margin:0 auto; color:var(--muted,#6f6a62); font-size:1.02rem; line-height:1.75; }
@@ -98,12 +125,12 @@
     @media (max-width:760px) { .account-name { display:none; } .form-grid, .live-post-grid { grid-template-columns:1fr; } .post-panel { padding:20px; } .daily-poem { border-radius:20px; } }
   </style>
 </head>
-<body>
+<body data-theme="rose-letter">
 <div class="shell">
   <header class="topbar">
     <a class="brand" href="index.html"><span class="brand-mark">K</span><span><strong>Kenechukwu</strong><small>for Mara</small></span></a>
     <nav class="desktop-nav" aria-label="Mara’s room navigation"><a class="active" href="index.html">Mara’s gallery</a><a href="#poetry">Love poems</a><a href="#profile">For Mara</a></nav>
-    <div class="account-bar"><span class="account-name" id="accountName"></span><button class="sign-in" id="authButton" type="button">Enter our room <span>↗</span></button></div>
+    <div class="account-bar"><span class="account-name" id="accountName"></span><div class="room-tools"><label class="theme-picker">Mood <select id="themeSelect" aria-label="Choose Mara’s room theme"><option value="rose-letter">Rose letter</option><option value="moonlit">Moonlit vow</option><option value="garden">Quiet garden</option><option value="sunset">Golden sunset</option></select></label><button class="chat-toggle" id="chatToggle" type="button">Open chat</button><button class="sign-in" id="authButton" type="button">Enter our room <span>↗</span></button></div></div>
   </header>
   <main>
     <section class="hero" data-aos="fade-up">
@@ -117,6 +144,11 @@
       <p class="about-copy">This is a quiet place for Kenechukwu to keep saying what the camera already knows: Mara is beautiful in motion, unforgettable in every colour, and loved in all the details that make her completely herself.</p>
     </section>
     <section class="daily-poem" id="poetry" data-aos="fade-up"><p class="eyebrow">THE DAILY CONFESSION</p><h2>One poem, chosen for Mara.</h2><blockquote id="poemText">Loading today’s love letter…</blockquote><span class="poem-date" id="poemDate"></span></section>
+    <section class="chat-mode" id="chatMode" data-aos="fade-up" hidden>
+      <div class="chat-mode-head"><div><p class="eyebrow">A PRIVATE LINE FOR MARA</p><h2>Say it here, softly.</h2><p class="chat-mode-intro">A little chat space for Kenechukwu and Mara—made for the words that deserve to stay close.</p></div><span class="chat-status" id="chatStatus">Preview room</span></div>
+      <div class="chat-thread" id="chatThread"><div class="chat-empty">Your first love note is waiting here.</div></div>
+      <form class="chat-composer" id="chatForm"><textarea id="chatBody" maxlength="1200" placeholder="Write something only Mara should read…"></textarea><button class="chat-send" id="chatSend" type="submit">Send love</button></form>
+    </section>
     <section class="post-panel" id="postPanel" data-aos="fade-up" hidden>
       <p class="eyebrow">A NOTE FOR MARA</p><h2>Save another reason to adore you</h2>
       <p>Every frame you add becomes another private confession of how beautifully you dress, smile, and move through the world.</p>
@@ -154,12 +186,22 @@
 <script type="module">
   import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
   import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
-  import { collection, doc, getFirestore, limit, onSnapshot, query, serverTimestamp, setDoc, where } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+  import { addDoc, collection, doc, getFirestore, limit, onSnapshot, orderBy, query, serverTimestamp, setDoc, where } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
   const firebaseConfig = { apiKey:'AIzaSyCS460AWiT-vG9E9-idJ35ybgggmJXsvUA', authDomain:'gen-lang-client-0927879409.firebaseapp.com', projectId:'gen-lang-client-0927879409', storageBucket:'gen-lang-client-0927879409.firebasestorage.app', messagingSenderId:'10458234000', appId:'1:10458234000:web:3087390a6107d924d8ec15' };
   const app = initializeApp(firebaseConfig); const auth = getAuth(app); const db = getFirestore(app, 'ai-studio-android-kira-bba4c0a3-8ac0-4ac9-80a2-ff9b80c3a608'); const provider = new GoogleAuthProvider();
-  const authButton=document.querySelector('#authButton'), accountName=document.querySelector('#accountName'), postPanel=document.querySelector('#postPanel'), postForm=document.querySelector('#postForm'), postButton=document.querySelector('#postButton'), formStatus=document.querySelector('#formStatus'), livePosts=document.querySelector('#livePosts'), livePostGrid=document.querySelector('#livePostGrid'), emptyLive=document.querySelector('#emptyLive');
+  const authButton=document.querySelector('#authButton'), accountName=document.querySelector('#accountName'), themeSelect=document.querySelector('#themeSelect'), chatToggle=document.querySelector('#chatToggle'), chatMode=document.querySelector('#chatMode'), chatStatus=document.querySelector('#chatStatus'), chatThread=document.querySelector('#chatThread'), chatForm=document.querySelector('#chatForm'), chatBody=document.querySelector('#chatBody'), chatSend=document.querySelector('#chatSend'), postPanel=document.querySelector('#postPanel'), postForm=document.querySelector('#postForm'), postButton=document.querySelector('#postButton'), formStatus=document.querySelector('#formStatus'), livePosts=document.querySelector('#livePosts'), livePostGrid=document.querySelector('#livePostGrid'), emptyLive=document.querySelector('#emptyLive');
+  let chatUnsubscribe=null;
+  const localChatKey='kenechukwu-mara-chat';
+  const savedTheme=localStorage.getItem('mara-theme')||'rose-letter'; themeSelect.value=savedTheme; document.body.dataset.theme=savedTheme;
+  themeSelect.addEventListener('change',()=>{document.body.dataset.theme=themeSelect.value;localStorage.setItem('mara-theme',themeSelect.value);});
+  chatToggle.addEventListener('click',()=>{chatMode.hidden=!chatMode.hidden;chatToggle.textContent=chatMode.hidden?'Open chat':'Close chat';if(!chatMode.hidden){chatMode.classList.add('aos-animate');chatMode.scrollIntoView({behavior:'smooth',block:'center'});chatBody.focus();}});
   authButton.addEventListener('click', async () => { try { if (auth.currentUser) await signOut(auth); else await signInWithPopup(auth, provider); } catch (error) { formStatus.textContent=error.message || 'Sign-in was not completed.'; formStatus.className='form-status error'; } });
-  onAuthStateChanged(auth, (user) => { const signedIn=Boolean(user); authButton.innerHTML=signedIn ? 'Leave our room <span>↗</span>' : 'Enter our room <span>↗</span>'; accountName.textContent=signedIn ? (user.displayName || user.email || 'Mara’s guest') : ''; postPanel.hidden=!signedIn; if (!signedIn) formStatus.textContent=''; });
+  function localChatMessages(){try{return JSON.parse(localStorage.getItem(localChatKey)||'[]');}catch{return[];}}
+  function saveLocalChat(message){const messages=localChatMessages();messages.push(message);localStorage.setItem(localChatKey,JSON.stringify(messages.slice(-100)));renderChat(messages.slice(-100));}
+  function renderChat(messages){if(!messages.length){chatThread.innerHTML='<div class="chat-empty">Your first love note is waiting here.</div>';return;}chatThread.innerHTML=messages.map((message)=>{const mine=auth.currentUser?.uid&&message.authorId===auth.currentUser.uid;const stamp=message.createdAt?.toDate?.()||new Date(message.createdAt||Date.now());return `<div class="chat-bubble ${mine?'mine':''}">${escapeHtml(message.body)}<small>${escapeHtml(message.authorName||'Made for Mara')} · ${new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'}).format(stamp)}</small></div>`;}).join('');chatThread.scrollTop=chatThread.scrollHeight;}
+  function connectChat(user){if(chatUnsubscribe){chatUnsubscribe();chatUnsubscribe=null;}renderChat(localChatMessages());if(!user){chatStatus.textContent='Preview room · saved on this browser';return;}chatStatus.textContent='Private line · connecting';chatUnsubscribe=onSnapshot(query(collection(db,'chatMessages'),orderBy('createdAt','asc'),limit(100)),(snapshot)=>{const messages=snapshot.docs.map((item)=>({id:item.id,...item.data()}));renderChat(messages);chatStatus.textContent='Private line · syncing for Mara';},()=>{chatStatus.textContent='Preview room · local fallback';});}
+  onAuthStateChanged(auth, (user) => { const signedIn=Boolean(user); authButton.innerHTML=signedIn ? 'Leave our room <span>↗</span>' : 'Enter our room <span>↗</span>'; accountName.textContent=signedIn ? (user.displayName || user.email || 'Mara’s guest') : ''; postPanel.hidden=!signedIn; if (!signedIn) formStatus.textContent=''; connectChat(user); });
+  chatForm.addEventListener('submit',async(event)=>{event.preventDefault();const body=chatBody.value.trim();if(!body)return;chatSend.disabled=true;const user=auth.currentUser;const message={authorId:user?.uid||'local-romeo',authorName:user?.displayName||'Kenechukwu',body,createdAt:new Date().toISOString()};try{if(user){await addDoc(collection(db,'chatMessages'),{authorId:user.uid,authorName:(user.displayName||user.email||'Kenechukwu').slice(0,80),body,createdAt:serverTimestamp()});chatStatus.textContent='Sent into Mara’s private line.';}else{saveLocalChat(message);chatStatus.textContent='Saved in this preview. Enter our room to sync it.';}chatBody.value='';}catch(error){saveLocalChat(message);chatStatus.textContent='Saved in this preview while the private line reconnects.';}finally{chatSend.disabled=false;}});
   function fileToDataUrl(file) { return new Promise((resolve,reject) => { const reader=new FileReader(); reader.onerror=()=>reject(new Error('Could not read that image.')); reader.onload=()=>{ const image=new Image(); image.onerror=()=>reject(new Error('That file is not a supported image.')); image.onload=()=>{ const maxSide=1200, scale=Math.min(1,maxSide/Math.max(image.width,image.height)), canvas=document.createElement('canvas'); canvas.width=Math.max(1,Math.round(image.width*scale)); canvas.height=Math.max(1,Math.round(image.height*scale)); canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height); let quality=.82; const compress=()=>canvas.toBlob((blob)=>{ if(!blob)return reject(new Error('Could not prepare that image.')); if(blob.size>390000&&quality>.45){quality-=.08;compress();return;} const output=new FileReader(); output.onload=()=>resolve({dataUrl:output.result,aspectRatio:canvas.width/canvas.height}); output.onerror=()=>reject(new Error('Could not prepare that image.')); output.readAsDataURL(blob); },'image/jpeg',quality); compress(); }; image.src=reader.result; }; reader.readAsDataURL(file); }); }
   postForm.addEventListener('submit', async (event) => { event.preventDefault(); const user=auth.currentUser, form=new FormData(postForm), file=form.get('image'); if(!user){formStatus.textContent='Enter our room before saving a memory.';formStatus.className='form-status error';return;} if(!(file instanceof File)||!file.type.startsWith('image/')){formStatus.textContent='Choose an image first.';formStatus.className='form-status error';return;} postButton.disabled=true; formStatus.textContent='Preparing and saving the frame…'; formStatus.className='form-status'; try { const prepared=await fileToDataUrl(file), postRef=doc(collection(db,'posts')), authorName=(user.displayName||user.email||'Mara’s favourite person').trim().slice(0,80), payload={authorId:user.uid,authorName,title:String(form.get('title')||'A moment for Mara').trim().slice(0,80),description:String(form.get('description')||'').trim().slice(0,600),category:String(form.get('category')||'DAILY'),filter:'ORIGINAL',imageData:prepared.dataUrl,aspectRatio:Math.min(2.5,Math.max(.4,prepared.aspectRatio)),visibility:'PUBLIC',allowedViewerIds:[],likeCount:0,commentCount:0,viewCount:0,createdAt:serverTimestamp(),updatedAt:serverTimestamp()}; if(user.photoURL&&user.photoURL.startsWith('https://'))payload.authorPhotoUrl=user.photoURL.slice(0,500); await setDoc(postRef,payload); postForm.reset(); formStatus.textContent='Saved. This new love letter is waiting for Mara.'; formStatus.className='form-status success'; } catch(error) { formStatus.textContent=error.code==='permission-denied'?'This memory could not be saved yet. Please enter our room again.':(error.message||'Could not save that frame.'); formStatus.className='form-status error'; } finally { postButton.disabled=false; } });
   function escapeHtml(value) { return String(value).replace(/[&<>'"]/g,(character)=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[character])); }

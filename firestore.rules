@@ -38,6 +38,13 @@ service cloud.firestore {
              email == request.auth.token.email;
     }
 
+    // The static preview's realtime chat is reserved for Romeo's verified room account.
+    function isMaraRoomMember() {
+      return isSignedIn() &&
+             request.auth.token.email_verified == true &&
+             request.auth.token.email == 'ugwukingsley797@gmail.com';
+    }
+
     function isValidOptionalPhotoUrl(data, field) {
       return !(field in data) || (
         data[field] is string &&
@@ -301,6 +308,24 @@ service cloud.firestore {
                          isValidTimestamp(incoming().viewedAt);
         allow delete: if isParentPostAuthor(postId);
       }
+    }
+
+    // --- Static preview private chat ---
+    match /chatMessages/{messageId} {
+      allow get, list: if isMaraRoomMember();
+      allow create: if isMaraRoomMember() &&
+                       isValidId(messageId) &&
+                       incoming().authorId == request.auth.uid &&
+                       incoming().authorName is string &&
+                       incoming().authorName.size() >= 1 &&
+                       incoming().authorName.size() <= 80 &&
+                       incoming().body is string &&
+                       incoming().body.size() >= 1 &&
+                       incoming().body.size() <= 1200 &&
+                       incoming().createdAt is timestamp &&
+                       incoming().createdAt <= request.time &&
+                       incoming().keys().hasOnly(['authorId', 'authorName', 'body', 'createdAt']);
+      allow delete: if isMaraRoomMember() && existing().authorId == request.auth.uid;
     }
   }
 }

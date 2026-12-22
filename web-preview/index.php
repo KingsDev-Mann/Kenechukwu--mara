@@ -31,6 +31,8 @@ header("Content-Security-Policy: default-src 'self'; script-src 'self' https://w
     .app-brand strong, .app-brand small { display:block; }
     .app-brand small { color:var(--muted); margin-top:2px; }
     .app-header-actions { display:flex; align-items:center; gap:14px; }
+    .theme-picker { border:1px solid var(--line); border-radius:999px; background:rgba(255,250,246,.72); color:var(--ink); padding:9px 12px; font-size:.78rem; }
+    .theme-picker select { border:0; outline:0; background:transparent; color:inherit; cursor:pointer; }
     .signed-user { color:var(--muted); font-size:.9rem; }
     .app-main { width:min(1180px, calc(100% - 40px)); margin:0 auto; padding:56px 0 80px; }
     .auth-layout { min-height:calc(100vh - 82px); display:grid; grid-template-columns:1.05fr .95fr; gap:48px; align-items:center; }
@@ -151,6 +153,11 @@ header("Content-Security-Policy: default-src 'self'; script-src 'self' https://w
     .image-modal-copy .modal-praise { color:var(--rose-dark); font:500 1.08rem/1.5 'Playfair Display',Georgia,serif; }
     .modal-close { position:absolute; top:12px; right:12px; z-index:2; width:40px; height:40px; border:1px solid rgba(255,255,255,.35); border-radius:50%; color:#fff; background:rgba(38,24,21,.55); font-size:1.5rem; cursor:pointer; }
     .modal-close:hover, .modal-close:focus-visible { background:#a94e52; outline:none; }
+    body[data-theme="moonlit"] { --ink:#f7e7e2; --muted:#d1b7bc; --cream:#17131d; --paper:#2a202d; --rose:#df9aab; --rose-dark:#d38b9b; --line:rgba(255,232,225,.18); background:radial-gradient(circle at 10% 0%,#47304e 0 18%,transparent 44%),linear-gradient(135deg,#17131d,#241a29 52%,#322037); color:var(--ink); }
+    body[data-theme="garden"] { --ink:#24322d; --muted:#667970; --cream:#eef3ec; --paper:#fbfdf8; --rose:#9a6b58; --rose-dark:#805645; --line:rgba(36,50,45,.16); background:radial-gradient(circle at 10% 0%,#f5e6d6 0 18%,transparent 44%),linear-gradient(135deg,#eef3ec,#e4eee4 52%,#faf5ea); color:var(--ink); }
+    body[data-theme="sunset"] { --ink:#3c241e; --muted:#846154; --cream:#fff0e6; --paper:#fffaf5; --rose:#c45c4a; --rose-dark:#a64b3d; --line:rgba(60,36,30,.15); background:radial-gradient(circle at 10% 0%,#ffe0c4 0 18%,transparent 44%),linear-gradient(135deg,#fff0e6,#f8d8c9 52%,#fff8ed); color:var(--ink); }
+    body[data-theme="moonlit"] .app-header, body[data-theme="moonlit"] .login-card, body[data-theme="moonlit"] .dashboard-card:not(.profile-card), body[data-theme="moonlit"] .about-landing { background-color:#2a202d; color:var(--ink); }
+    body[data-theme="garden"] .app-header, body[data-theme="garden"] .login-card, body[data-theme="garden"] .dashboard-card:not(.profile-card), body[data-theme="garden"] .about-landing { background-color:#fbfdf8; }
     #roseShower { position:fixed; inset:0; z-index:100; overflow:hidden; pointer-events:none; }
     .falling-rose { position:absolute; top:-60px; font-size:clamp(1.4rem,3vw,2.4rem); filter:drop-shadow(0 5px 5px rgba(76,28,35,.22)); animation:roseFall var(--fall-time) cubic-bezier(.2,.65,.35,1) forwards; }
     @keyframes roseFall { 0% { opacity:0; transform:translate3d(0,-40px,0) rotate(0deg) scale(.7); } 12% { opacity:1; } 100% { opacity:0; transform:translate3d(var(--drift),110vh,0) rotate(var(--spin)) scale(1.15); } }
@@ -161,11 +168,11 @@ header("Content-Security-Policy: default-src 'self'; script-src 'self' https://w
     @media (max-width:560px) { .app-header { padding:16px 20px; } .signed-user { display:none; } .app-main { width:min(100% - 28px, 1180px); padding-top:28px; } .login-card, .dashboard-card { border-radius:20px; } .login-card { padding:22px; } .messages { min-height:390px; padding:15px; } .message { max-width:92%; } }
   </style>
 </head>
-<body>
+<body data-theme="rose-letter">
 <div class="app-shell">
   <header class="app-header">
     <a class="app-brand" href="index.php"><span class="app-brand-mark">K</span><span><strong>Kenechukwu</strong><small>for Mara</small></span></a>
-    <div class="app-header-actions"><span class="signed-user" id="headerUser"></span><button class="button ghost" id="logoutButton" type="button" hidden>Leave our room</button></div>
+    <div class="app-header-actions"><label class="theme-picker">Mood <select id="themeSelect" aria-label="Choose Mara’s room theme"><option value="rose-letter">Rose letter</option><option value="moonlit">Moonlit vow</option><option value="garden">Quiet garden</option><option value="sunset">Golden sunset</option></select></label><span class="signed-user" id="headerUser"></span><button class="button ghost" id="logoutButton" type="button" hidden>Leave our room</button></div>
   </header>
   <main class="app-main">
     <section class="auth-layout" id="authView">
@@ -210,8 +217,9 @@ header("Content-Security-Policy: default-src 'self'; script-src 'self' https://w
   import { getAuth, GoogleAuthProvider, signInWithPopup } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
   const firebaseConfig={apiKey:'AIzaSyCS460AWiT-vG9E9-idJ35ybgggmJXsvUA',authDomain:'gen-lang-client-0927879409.firebaseapp.com',projectId:'gen-lang-client-0927879409',storageBucket:'gen-lang-client-0927879409.firebasestorage.app',messagingSenderId:'10458234000',appId:'1:10458234000:web:3087390a6107d924d8ec15'};
   const firebaseAuth=getAuth(initializeApp(firebaseConfig)), googleProvider=new GoogleAuthProvider();
-  const authView=document.querySelector('#authView'), aboutLanding=document.querySelector('#aboutLanding'), dashboardView=document.querySelector('#dashboardView'), loginForm=document.querySelector('#loginForm'), loginStatus=document.querySelector('#loginStatus'), googleButton=document.querySelector('#googleButton'), logoutButton=document.querySelector('#logoutButton'), headerUser=document.querySelector('#headerUser'), welcomeName=document.querySelector('#welcomeName'), profileName=document.querySelector('#profileName'), profileUsername=document.querySelector('#profileUsername'), chatTitle=document.querySelector('#chatTitle'), messages=document.querySelector('#messages'), messageForm=document.querySelector('#messageForm'), messageBody=document.querySelector('#messageBody'), attachmentInput=document.querySelector('#attachmentInput'), attachmentName=document.querySelector('#attachmentName'), recordButton=document.querySelector('#recordButton'), recordingStatus=document.querySelector('#recordingStatus'), sendButton=document.querySelector('#sendButton');
+  const authView=document.querySelector('#authView'), aboutLanding=document.querySelector('#aboutLanding'), dashboardView=document.querySelector('#dashboardView'), themeSelect=document.querySelector('#themeSelect'), loginForm=document.querySelector('#loginForm'), loginStatus=document.querySelector('#loginStatus'), googleButton=document.querySelector('#googleButton'), logoutButton=document.querySelector('#logoutButton'), headerUser=document.querySelector('#headerUser'), welcomeName=document.querySelector('#welcomeName'), profileName=document.querySelector('#profileName'), profileUsername=document.querySelector('#profileUsername'), chatTitle=document.querySelector('#chatTitle'), messages=document.querySelector('#messages'), messageForm=document.querySelector('#messageForm'), messageBody=document.querySelector('#messageBody'), attachmentInput=document.querySelector('#attachmentInput'), attachmentName=document.querySelector('#attachmentName'), recordButton=document.querySelector('#recordButton'), recordingStatus=document.querySelector('#recordingStatus'), sendButton=document.querySelector('#sendButton');
   let me=null, partner=null, csrfToken='', pollTimer=null, recorder=null, recordingChunks=[], queuedRecording=null;
+  const savedTheme=localStorage.getItem('mara-theme')||'rose-letter'; themeSelect.value=savedTheme; document.body.dataset.theme=savedTheme; themeSelect.addEventListener('change',()=>{document.body.dataset.theme=themeSelect.value;localStorage.setItem('mara-theme',themeSelect.value);});
   const api=async(route, options={})=>{ const headers=new Headers(options.headers||{}); headers.set('Accept','application/json'); if(csrfToken)headers.set('X-CSRF-Token',csrfToken); const response=await fetch(`api.php?route=${route}`,{...options,headers,credentials:'same-origin'}); const data=await response.json().catch(()=>({error:'The server returned an invalid response.'})); if(!response.ok)throw new Error(data.error||'Request failed.'); return data; };
   const setStatus=(text,type='')=>{loginStatus.textContent=text;loginStatus.className=`login-status ${type}`;};
   const escapeHtml=(value)=>String(value).replace(/[&<>'"]/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
