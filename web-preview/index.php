@@ -1,67 +1,156 @@
 <?php
 declare(strict_types=1);
-
-$frames = [
-    ['title' => 'Terracotta Morning', 'category' => 'Warm', 'image' => 'IMG-20261222-WA0063_d4f3ed97.jpg', 'story' => 'A soft, sunlit frame made for slow mornings.'],
-    ['title' => 'Golden Hour', 'category' => 'Glow', 'image' => 'IMG-20261222-WA0065_a6382c42.jpg', 'story' => 'Light, laughter, and a little bit of magic.'],
-    ['title' => 'Blue Stripe', 'category' => 'Editorial', 'image' => 'IMG-20261222-WA0072_a64b4d51.jpg', 'story' => 'A calm blue pause in the middle of a busy day.'],
-    ['title' => 'Soft Glow', 'category' => 'Glow', 'image' => 'IMG-20261222-WA0074_0e1b9a94.jpg', 'story' => 'The kind of smile that changes the whole room.'],
-    ['title' => 'Denim Smile', 'category' => 'Casual', 'image' => 'IMG-20261222-WA0079_a60eeb5a.jpg', 'story' => 'Unposed, unhurried, completely Mara.'],
-    ['title' => 'Rust Chic', 'category' => 'Editorial', 'image' => 'IMG-20261222-WA0082_d8e72bb0.jpg', 'story' => 'A bold colour story with a gentle centre.'],
-    ['title' => 'Floral Light', 'category' => 'Warm', 'image' => 'IMG-20261222-WA0085_48f4e210.jpg', 'story' => 'A frame worth returning to.'],
-    ['title' => 'Serene', 'category' => 'Calm', 'image' => 'IMG-20261222-WA0089_aa3bd954.jpg', 'story' => 'Stillness, captured.'],
-];
-
-$query = trim((string) ($_GET['q'] ?? ''));
-$category = (string) ($_GET['category'] ?? 'All');
-$categories = ['All', 'Warm', 'Glow', 'Editorial', 'Casual', 'Calm'];
-$visibleFrames = array_values(array_filter($frames, static function (array $frame) use ($query, $category): bool {
-    $matchesCategory = $category === 'All' || $frame['category'] === $category;
-    $haystack = strtolower($frame['title'] . ' ' . $frame['story'] . ' ' . $frame['category']);
-    return $matchesCategory && ($query === '' || str_contains($haystack, strtolower($query)));
-}));
+require __DIR__ . '/lib.php';
+db();
+header('X-Content-Type-Options: nosniff');
+header('X-Frame-Options: DENY');
+header('Referrer-Policy: same-origin');
+header("Content-Security-Policy: default-src 'self'; script-src 'self' https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://accounts.google.com; frame-src https://*.firebaseapp.com https://accounts.google.com");
 ?>
 <!doctype html>
 <html lang="en">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Kenechukwu — Mara Gallery</title>
-    <meta name="description" content="A preview of Kenechukwu, a visual gallery celebrating Mara.">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kenechukwu — Romeo & Juliet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    :root { --ink:#27211d; --muted:#766b61; --cream:#f8f1ea; --paper:#fffaf6; --rose:#bd6f50; --rose-dark:#8f4f3c; --line:rgba(39,33,29,.12); }
+    body { background:var(--cream); color:var(--ink); }
+    .app-shell { min-height:100vh; display:grid; grid-template-rows:auto 1fr; }
+    .app-header { display:flex; align-items:center; justify-content:space-between; gap:20px; padding:20px clamp(20px,5vw,72px); background:rgba(248,241,234,.9); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:5; backdrop-filter:blur(12px); }
+    .app-brand { display:flex; align-items:center; gap:12px; color:inherit; text-decoration:none; }
+    .app-brand-mark { display:grid; place-items:center; width:38px; height:38px; border-radius:50%; background:var(--ink); color:#fffaf6; font-family:Georgia,serif; font-size:1.35rem; }
+    .app-brand strong, .app-brand small { display:block; }
+    .app-brand small { color:var(--muted); margin-top:2px; }
+    .app-header-actions { display:flex; align-items:center; gap:14px; }
+    .signed-user { color:var(--muted); font-size:.9rem; }
+    .app-main { width:min(1180px, calc(100% - 40px)); margin:0 auto; padding:56px 0 80px; }
+    .auth-layout { min-height:calc(100vh - 82px); display:grid; grid-template-columns:1.05fr .95fr; gap:48px; align-items:center; }
+    .auth-copy h1 { max-width:650px; margin:10px 0 20px; font:600 clamp(3rem,7vw,6.2rem)/.94 'Playfair Display', Georgia, serif; letter-spacing:-.06em; }
+    .auth-copy h1 em { color:var(--rose); font-weight:500; }
+    .auth-copy .lede { max-width:560px; color:var(--muted); font-size:1.12rem; line-height:1.7; }
+    .login-card, .dashboard-card { background:var(--paper); border:1px solid var(--line); border-radius:26px; box-shadow:0 18px 60px rgba(68,43,27,.08); }
+    .login-card { padding:32px; }
+    .login-card h2 { margin:0 0 8px; font:600 2rem/1.1 'Playfair Display', Georgia, serif; }
+    .login-card > p { color:var(--muted); margin:0 0 24px; line-height:1.55; }
+    .login-form { display:grid; gap:14px; }
+    .field { display:grid; gap:7px; color:#51463d; font-size:.84rem; font-weight:700; }
+    .field input, .composer textarea { width:100%; box-sizing:border-box; border:1px solid var(--line); border-radius:13px; padding:13px 14px; background:#fff; color:var(--ink); font:inherit; }
+    .field input:focus, .composer textarea:focus { outline:2px solid rgba(189,111,80,.22); border-color:var(--rose); }
+    .login-actions { display:grid; gap:10px; margin-top:6px; }
+    .button.full { width:100%; justify-content:center; cursor:pointer; }
+    button.button { border:0; font:inherit; }
+    .divider { display:flex; align-items:center; gap:12px; margin:18px 0; color:var(--muted); font-size:.78rem; text-transform:uppercase; letter-spacing:.1em; }
+    .divider::before, .divider::after { content:""; height:1px; background:var(--line); flex:1; }
+    .google-button { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:13px; padding:12px; font:600 .94rem 'DM Sans',sans-serif; cursor:pointer; }
+    .google-button:hover { border-color:var(--rose); }
+    .google-g { font-weight:800; color:#4285f4; font-size:1.2rem; }
+    .login-status { min-height:22px; margin:14px 0 0; color:var(--muted); font-size:.88rem; }
+    .login-status.error { color:#a33d35; }
+    .login-status.success { color:#3d7952; }
+    .security-note { display:flex; gap:10px; margin-top:20px; color:var(--muted); font-size:.78rem; line-height:1.5; }
+    .security-note span { color:var(--rose); }
+    .dashboard { display:none; }
+    .dashboard.visible { display:block; }
+    .welcome-row { display:flex; align-items:flex-end; justify-content:space-between; gap:20px; margin-bottom:28px; }
+    .welcome-row h1 { margin:8px 0 0; font:600 clamp(2.5rem,5vw,4.8rem)/.98 'Playfair Display', Georgia, serif; letter-spacing:-.06em; }
+    .welcome-row h1 em { color:var(--rose); font-weight:500; }
+    .dashboard-grid { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr); gap:22px; align-items:start; }
+    .dashboard-card { padding:24px; }
+    .dashboard-card h2 { margin:0; font:600 1.65rem/1.1 'Playfair Display', Georgia, serif; }
+    .dashboard-card > .card-copy { color:var(--muted); margin:8px 0 20px; }
+    .chat-card { padding:0; overflow:hidden; }
+    .chat-head { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:20px 22px; border-bottom:1px solid var(--line); }
+    .chat-head h2 { font-size:1.35rem; }
+    .presence { display:flex; align-items:center; gap:7px; color:#3d7952; font-size:.78rem; }
+    .presence::before { content:""; width:8px; height:8px; border-radius:50%; background:#55a86c; }
+    .messages { min-height:430px; max-height:560px; overflow:auto; padding:22px; display:grid; align-content:start; gap:12px; background:linear-gradient(180deg,#fffaf6,#fcf6ef); }
+    .empty-chat { color:var(--muted); text-align:center; padding:80px 20px; }
+    .message { max-width:82%; display:grid; gap:5px; }
+    .message.mine { justify-self:end; text-align:right; }
+    .message-bubble { padding:11px 14px; border-radius:16px 16px 16px 4px; background:#fff; border:1px solid var(--line); text-align:left; line-height:1.45; white-space:pre-wrap; overflow-wrap:anywhere; }
+    .message.mine .message-bubble { border-radius:16px 16px 4px 16px; background:#f4ded3; border-color:transparent; }
+    .message-meta { color:var(--muted); font-size:.72rem; }
+    .message-attachment { margin-top:8px; display:grid; gap:7px; }
+    .message-attachment img { max-width:220px; max-height:220px; border-radius:11px; object-fit:cover; }
+    .message-attachment audio { max-width:250px; height:36px; }
+    .message-attachment a { color:var(--rose-dark); font-size:.82rem; font-weight:700; }
+    .composer { padding:16px; border-top:1px solid var(--line); background:#fff; }
+    .composer textarea { min-height:66px; resize:vertical; }
+    .composer-row { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:10px; }
+    .composer-tools { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .tool-button { border:1px solid var(--line); background:#fffaf6; color:var(--ink); border-radius:10px; padding:8px 10px; cursor:pointer; font:600 .78rem 'DM Sans',sans-serif; }
+    .tool-button.recording { color:#a33d35; border-color:#d98e83; background:#fff0ed; }
+    .attachment-label input { display:none; }
+    .attachment-name, .recording-status { color:var(--muted); font-size:.76rem; max-width:220px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .send-button { border:0; border-radius:11px; padding:10px 16px; background:var(--ink); color:#fff; font:700 .82rem 'DM Sans',sans-serif; cursor:pointer; }
+    .send-button:disabled, .tool-button:disabled { opacity:.5; cursor:wait; }
+    .side-stack { display:grid; gap:22px; }
+    .profile-card { background:linear-gradient(135deg,#29221d,#5b3d2f); color:#fffaf6; }
+    .profile-card .eyebrow { color:#e7b39c; }
+    .profile-card p { color:#ddc9bd; line-height:1.55; }
+    .profile-list { display:grid; gap:11px; margin-top:20px; }
+    .profile-item { display:flex; justify-content:space-between; gap:12px; padding-bottom:10px; border-bottom:1px solid rgba(255,255,255,.14); font-size:.88rem; }
+    .profile-item span { color:#d9c5b9; }
+    .profile-item strong { text-align:right; }
+    .feature-list { display:grid; gap:13px; margin-top:18px; }
+    .feature-item { display:flex; gap:11px; color:var(--muted); line-height:1.45; font-size:.88rem; }
+    .feature-item b { color:var(--rose); }
+    @media (max-width:850px) { .auth-layout, .dashboard-grid { grid-template-columns:1fr; } .auth-copy { padding-top:20px; } .auth-copy h1 { font-size:3.5rem; } .welcome-row { align-items:flex-start; flex-direction:column; } }
+    @media (max-width:560px) { .app-header { padding:16px 20px; } .signed-user { display:none; } .app-main { width:min(100% - 28px, 1180px); padding-top:28px; } .login-card, .dashboard-card { border-radius:20px; } .login-card { padding:22px; } .messages { min-height:390px; padding:15px; } .message { max-width:92%; } }
+  </style>
 </head>
 <body>
-<div class="shell">
-    <header class="topbar">
-        <a class="brand" href="index.php"><span class="brand-mark">K</span><span><strong>Kenechukwu</strong><small>for Mara</small></span></a>
-        <nav class="desktop-nav" aria-label="Primary navigation"><a class="active" href="index.php">Gallery</a><a href="#poetry">Poetry</a><a href="#studio">Studio</a><a href="#profile">Profile</a></nav>
-        <a class="sign-in" href="#sign-in">Sign in <span>↗</span></a>
-    </header>
+<div class="app-shell">
+  <header class="app-header">
+    <a class="app-brand" href="index.php"><span class="app-brand-mark">K</span><span><strong>Kenechukwu</strong><small>Romeo & Juliet</small></span></a>
+    <div class="app-header-actions"><span class="signed-user" id="headerUser"></span><button class="button ghost" id="logoutButton" type="button" hidden>Sign out</button></div>
+  </header>
+  <main class="app-main">
+    <section class="auth-layout" id="authView">
+      <div class="auth-copy"><p class="eyebrow">PRIVATE GALLERY · TWO HEARTS</p><h1>A softer place<br><em>to stay.</em></h1><p class="lede">A private space for Romeo and Juliet to share frames, messages, voice notes, and the small pieces of life that deserve to be kept close.</p></div>
+      <div class="login-card"><p class="eyebrow">WELCOME BACK</p><h2>Enter your dashboard</h2><p>Use your private username and password, or use the authorized Google account linked to Romeo.</p>
+        <form class="login-form" id="loginForm"><label class="field">Username<input name="username" autocomplete="username" required placeholder="romeo or juliet"></label><label class="field">Password<input name="password" type="password" autocomplete="current-password" required placeholder="Your private password"></label><div class="login-actions"><button class="button primary full" type="submit">Open dashboard <span>↗</span></button></div></form>
+        <div class="divider">or</div><button class="google-button" id="googleButton" type="button"><span class="google-g">G</span> Continue with Google</button><p class="login-status" id="loginStatus" role="status"></p><p class="security-note"><span>✦</span> Passwords are stored as slow salted hashes. Sessions are database-backed, CSRF-protected, and secured with HttpOnly cookies.</p>
+      </div>
+    </section>
 
-    <main>
-        <section class="hero">
-            <div><p class="eyebrow">PREVIEW MODE · LOCAL GALLERY ONLY</p><h1>A living gallery<br><em>for Mara.</em></h1><p class="lede">A warm visual journal of light, joy, and the little frames worth keeping.</p><div class="hero-actions"><a class="button primary" href="#gallery">Explore the gallery <span>↓</span></a><a class="button ghost" href="#poetry">Read today’s verse</a></div></div>
-            <div class="hero-card"><img src="assets/aistudio/IMG-20261222-WA0095_a108fbd5.jpg" alt="Mara in warm golden light"><span class="hero-card-label">Featured frame <b>✦</b></span></div>
-        </section>
-
-        <section class="gallery-section" id="gallery">
-            <div class="section-heading"><div><p class="eyebrow">THE COLLECTION</p><h2>Frames with a story</h2></div><p class="section-note">Sortable visual moments,<br>made to be revisited.</p></div>
-            <form class="toolbar" method="get" action="index.php"><label class="search"><span>⌕</span><input name="q" value="<?= htmlspecialchars($query, ENT_QUOTES) ?>" placeholder="Search frames, moods, stories…"></label><div class="filters" aria-label="Filter gallery"><?php foreach ($categories as $item): ?><button class="filter <?= $category === $item ? 'selected' : '' ?>" type="submit" name="category" value="<?= htmlspecialchars($item, ENT_QUOTES) ?>"><?= htmlspecialchars($item) ?></button><?php endforeach; ?></div></form>
-            <?php if ($visibleFrames === []): ?><div class="empty"><strong>No matching frames.</strong><span>Try another search or category.</span></div><?php else: ?><div class="masonry"><?php foreach ($visibleFrames as $index => $frame): ?><article class="frame <?= $index % 3 === 0 ? 'tall' : '' ?>"><button class="frame-image" type="button" data-title="<?= htmlspecialchars($frame['title'], ENT_QUOTES) ?>" data-story="<?= htmlspecialchars($frame['story'], ENT_QUOTES) ?>"><img src="assets/aistudio/<?= htmlspecialchars($frame['image'], ENT_QUOTES) ?>" alt="<?= htmlspecialchars($frame['title'], ENT_QUOTES) ?>"><span class="heart" aria-hidden="true">♡</span></button><div class="frame-meta"><div><h3><?= htmlspecialchars($frame['title']) ?></h3><p><?= htmlspecialchars($frame['story']) ?></p></div><span class="tag"><?= htmlspecialchars($frame['category']) ?></span></div></article><?php endforeach; ?></div><?php endif; ?>
-        </section>
-
-        <section class="poetry" id="poetry"><div><p class="eyebrow">DAILY LOVE VERSE</p><h2>For the light<br>you bring.</h2></div><blockquote>“Some people arrive<br>and make the whole world<br>feel softer.”</blockquote><span class="verse-date">22 · 12 · 2026 <b>✦</b></span></section>
-        <section class="preview-note" id="studio"><span class="note-icon">✦</span><div><strong>This is a browser preview</strong><p>It mirrors the gallery with local sample data. Sign-in, Firestore, posting, chat, and viewer auditing remain in the Android app.</p></div></section>
-    </main>
-    <footer id="profile"><span>Made with love by Kenechukwu.</span><span>Mara edition · Preview build</span></footer>
+    <section class="dashboard" id="dashboardView">
+      <div class="welcome-row"><div><p class="eyebrow">PRIVATE DASHBOARD</p><h1>Hello, <em id="welcomeName">Romeo</em>.</h1></div><p class="section-note">Your private room<br>is open.</p></div>
+      <div class="dashboard-grid">
+        <section class="dashboard-card chat-card"><div class="chat-head"><div><p class="eyebrow">DIRECT LINE</p><h2 id="chatTitle">Chat with Juliet</h2></div><span class="presence">Private</span></div><div class="messages" id="messages"><div class="empty-chat">Your conversation is ready. Send a message, a picture, or a voice note.</div></div><form class="composer" id="messageForm"><textarea id="messageBody" name="body" maxlength="4000" placeholder="Write something soft…"></textarea><div class="composer-row"><div class="composer-tools"><label class="tool-button attachment-label">Attach<input id="attachmentInput" type="file" accept="image/*,audio/*,.pdf,.txt"></label><button class="tool-button" id="recordButton" type="button">Record voice</button><span class="attachment-name" id="attachmentName"></span><span class="recording-status" id="recordingStatus"></span></div><button class="send-button" id="sendButton" type="submit">Send</button></div></form></section>
+        <aside class="side-stack"><section class="dashboard-card profile-card"><p class="eyebrow">YOUR PROFILE</p><h2 id="profileName">Romeo</h2><p id="profileCopy">Your dashboard is connected to the private conversation.</p><div class="profile-list"><div class="profile-item"><span>Username</span><strong id="profileUsername">romeo</strong></div><div class="profile-item"><span>Access</span><strong>Private member</strong></div><div class="profile-item"><span>Storage</span><strong>SQLite vault</strong></div></div></section><section class="dashboard-card"><p class="eyebrow">WHAT’S INSIDE</p><h2>Keep it close</h2><div class="feature-list"><div class="feature-item"><b>✦</b><span>Send text, photos, documents, and audio recordings.</span></div><div class="feature-item"><b>✦</b><span>Messages and attachments are stored in the same SQLite vault.</span></div><div class="feature-item"><b>✦</b><span>Only the two authenticated dashboard users can read the conversation.</span></div></div></section></aside>
+      </div>
+    </section>
+  </main>
 </div>
-<dialog id="frame-dialog"><button class="dialog-close" type="button" aria-label="Close">×</button><p class="eyebrow">FRAME STORY</p><h2 id="dialog-title"></h2><p id="dialog-story"></p></dialog>
-<script>
-document.querySelectorAll('.frame-image').forEach((button) => button.addEventListener('click', () => { document.querySelector('#dialog-title').textContent = button.dataset.title; document.querySelector('#dialog-story').textContent = button.dataset.story; document.querySelector('#frame-dialog').showModal(); }));
-document.querySelector('.dialog-close').addEventListener('click', () => document.querySelector('#frame-dialog').close());
+<script type="module">
+  import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
+  import { getAuth, GoogleAuthProvider, signInWithPopup } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+  const firebaseConfig={apiKey:'AIzaSyCS460AWiT-vG9E9-idJ35ybgggmJXsvUA',authDomain:'gen-lang-client-0927879409.firebaseapp.com',projectId:'gen-lang-client-0927879409',storageBucket:'gen-lang-client-0927879409.firebasestorage.app',messagingSenderId:'10458234000',appId:'1:10458234000:web:3087390a6107d924d8ec15'};
+  const firebaseAuth=getAuth(initializeApp(firebaseConfig)), googleProvider=new GoogleAuthProvider();
+  const authView=document.querySelector('#authView'), dashboardView=document.querySelector('#dashboardView'), loginForm=document.querySelector('#loginForm'), loginStatus=document.querySelector('#loginStatus'), googleButton=document.querySelector('#googleButton'), logoutButton=document.querySelector('#logoutButton'), headerUser=document.querySelector('#headerUser'), welcomeName=document.querySelector('#welcomeName'), profileName=document.querySelector('#profileName'), profileUsername=document.querySelector('#profileUsername'), chatTitle=document.querySelector('#chatTitle'), messages=document.querySelector('#messages'), messageForm=document.querySelector('#messageForm'), messageBody=document.querySelector('#messageBody'), attachmentInput=document.querySelector('#attachmentInput'), attachmentName=document.querySelector('#attachmentName'), recordButton=document.querySelector('#recordButton'), recordingStatus=document.querySelector('#recordingStatus'), sendButton=document.querySelector('#sendButton');
+  let me=null, partner=null, csrfToken='', pollTimer=null, recorder=null, recordingChunks=[], queuedRecording=null;
+  const api=async(route, options={})=>{ const headers=new Headers(options.headers||{}); headers.set('Accept','application/json'); if(csrfToken)headers.set('X-CSRF-Token',csrfToken); const response=await fetch(`api.php?route=${route}`,{...options,headers,credentials:'same-origin'}); const data=await response.json().catch(()=>({error:'The server returned an invalid response.'})); if(!response.ok)throw new Error(data.error||'Request failed.'); return data; };
+  const setStatus=(text,type='')=>{loginStatus.textContent=text;loginStatus.className=`login-status ${type}`;};
+  const escapeHtml=(value)=>String(value).replace(/[&<>'"]/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
+  const formatTime=(stamp)=>new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit',month:'short',day:'numeric'}).format(new Date(stamp*1000));
+  function showDashboard(data){ me=data.user; partner=data.partner; csrfToken=data.csrfToken||''; authView.style.display='none'; dashboardView.classList.add('visible'); logoutButton.hidden=false; headerUser.textContent=`${me.displayName} · @${me.username}`; welcomeName.textContent=me.displayName; profileName.textContent=me.displayName; profileUsername.textContent=me.username; chatTitle.textContent=`Chat with ${partner.displayName}`; refreshMessages(); clearInterval(pollTimer); pollTimer=setInterval(refreshMessages,2500); }
+  function showLogin(){ me=null;partner=null;csrfToken='';authView.style.display='grid';dashboardView.classList.remove('visible');logoutButton.hidden=true;headerUser.textContent='';clearInterval(pollTimer); }
+  async function bootstrap(){try{const data=await api('me');if(data.user)showDashboard({...data,partner:data.partner});else showLogin();}catch(error){showLogin();}}
+  loginForm.addEventListener('submit',async(event)=>{event.preventDefault();setStatus('Opening your private room…');const form=new FormData(loginForm);try{const data=await api('login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:form.get('username'),password:form.get('password')})});showDashboard({...data,partner:data.partner});setStatus('');}catch(error){setStatus(error.message,'error');}});
+  googleButton.addEventListener('click',async()=>{setStatus('Opening Google sign-in…');try{const credential=await signInWithPopup(firebaseAuth,googleProvider);const idToken=await credential.user.getIdToken();const data=await api('google-login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken})});showDashboard({...data,partner:data.partner});setStatus('');}catch(error){setStatus(error.message||'Google sign-in was not completed.','error');}});
+  logoutButton.addEventListener('click',async()=>{try{await api('logout',{method:'POST'});}finally{showLogin();}});
+  async function refreshMessages(){if(!me||!partner)return;try{const data=await api(`messages&with=${partner.id}`);renderMessages(data.messages||[]);}catch(error){if(error.message.includes('Authentication'))showLogin();}}
+  function renderMessages(items){const wasNearBottom=messages.scrollHeight-messages.scrollTop-messages.clientHeight<100;if(items.length===0){messages.innerHTML='<div class="empty-chat">Your conversation is ready. Send a message, a picture, or a voice note.</div>';return;}messages.innerHTML=items.map((item)=>{const mine=item.senderId===me.id;let attachment='';if(item.attachmentUrl){if(item.kind==='image')attachment=`<div class="message-attachment"><a href="${item.attachmentUrl}" target="_blank" rel="noopener"><img src="${item.attachmentUrl}" alt="${escapeHtml(item.attachmentName||'Image attachment')}"></a></div>`;else if(item.kind==='audio')attachment=`<div class="message-attachment"><audio controls preload="metadata" src="${item.attachmentUrl}"></audio><a href="${item.attachmentUrl}" download="${escapeHtml(item.attachmentName||'voice-note.webm')}">Download voice note</a></div>`;else attachment=`<div class="message-attachment"><a href="${item.attachmentUrl}" target="_blank" rel="noopener">Download ${escapeHtml(item.attachmentName||'attachment')}</a></div>`;}return `<article class="message ${mine?'mine':''}"><span class="message-meta">${escapeHtml(item.senderName)} · ${formatTime(item.createdAt)}</span><div class="message-bubble">${escapeHtml(item.body)}${attachment}</div></article>`;}).join('');if(wasNearBottom)messages.scrollTop=messages.scrollHeight;}
+  attachmentInput.addEventListener('change',()=>{queuedRecording=null;attachmentName.textContent=attachmentInput.files[0]?.name||'';recordingStatus.textContent='';});
+  recordButton.addEventListener('click',async()=>{if(recorder?.state==='recording'){recorder.stop();return;}try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});recordingChunks=[];recorder=new MediaRecorder(stream);recorder.ondataavailable=(event)=>{if(event.data.size)recordingChunks.push(event.data);};recorder.onstop=()=>{stream.getTracks().forEach((track)=>track.stop());queuedRecording=new File(recordingChunks,`voice-${Date.now()}.webm`,{type:recorder.mimeType||'audio/webm'});attachmentInput.value='';attachmentName.textContent='';recordingStatus.textContent='Voice note ready';recordButton.classList.remove('recording');recordButton.textContent='Record voice';};recorder.start();recordButton.classList.add('recording');recordButton.textContent='Stop recording';recordingStatus.textContent='Recording…';}catch(error){recordingStatus.textContent='Microphone permission is required.';}});
+  messageForm.addEventListener('submit',async(event)=>{event.preventDefault();if(!partner)return;const body=messageBody.value.trim(), file=queuedRecording||attachmentInput.files[0];if(!body&&!file)return;sendButton.disabled=true;const form=new FormData();form.set('recipientId',String(partner.id));form.set('body',body);if(file)form.set('attachment',file);try{await api('send-message',{method:'POST',body:form});messageBody.value='';attachmentInput.value='';attachmentName.textContent='';recordingStatus.textContent='';queuedRecording=null;await refreshMessages();}catch(error){recordingStatus.textContent=error.message;}finally{sendButton.disabled=false;}});
+  bootstrap();
 </script>
 </body>
 </html>

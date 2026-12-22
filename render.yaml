@@ -1,8 +1,18 @@
 services:
   - type: web
-    name: kenechukwu-mara-preview
+    name: kenechukwu-mara-private
     runtime: docker
-    plan: free
+    plan: 0.5c-512mb
+    numInstances: 1
     dockerfilePath: ./web-preview/Dockerfile
     dockerContext: .
-    healthCheckPath: /
+    healthCheckPath: /health.php
+    disk:
+      name: kenechukwu-sqlite-vault
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: APP_DB_PATH
+        value: /var/data/kenechukwu.sqlite
+      - key: FIREBASE_WEB_API_KEY
+        sync: false
