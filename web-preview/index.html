@@ -9,18 +9,61 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <style>
+    .account-bar { display:flex; align-items:center; gap:12px; }
+    .account-name { color:var(--muted, #6f6a62); font-size:.86rem; max-width:170px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .post-panel { margin:0 auto 72px; max-width:900px; padding:28px; border:1px solid rgba(35,31,27,.12); border-radius:22px; background:#fffaf5; box-shadow:0 14px 45px rgba(54,38,23,.06); }
+    .post-panel[hidden], .live-posts[hidden] { display:none; }
+    .post-panel h2 { margin:0 0 8px; }
+    .post-panel p { color:var(--muted, #6f6a62); }
+    .post-form { display:grid; gap:14px; }
+    .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    .post-form label { display:grid; gap:7px; color:#4b443c; font-size:.86rem; font-weight:600; }
+    .post-form input, .post-form textarea, .post-form select { width:100%; box-sizing:border-box; border:1px solid rgba(35,31,27,.16); border-radius:12px; padding:12px 13px; background:#fff; color:#26211d; font:inherit; }
+    .post-form textarea { min-height:90px; resize:vertical; }
+    .post-form input:focus, .post-form textarea:focus, .post-form select:focus { outline:2px solid rgba(191,111,78,.28); border-color:#bf6f4e; }
+    .form-actions { display:flex; flex-wrap:wrap; align-items:center; gap:12px; }
+    .form-status { color:#6f6a62; font-size:.88rem; }
+    .form-status.error { color:#a33d35; }
+    .form-status.success { color:#3f7654; }
+    .live-posts { margin:0 auto 72px; max-width:1180px; }
+    .live-posts .section-heading { margin-bottom:24px; }
+    .live-post-grid { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:24px; }
+    .live-post-card { overflow:hidden; border-radius:18px; background:#fff; border:1px solid rgba(35,31,27,.1); }
+    .live-post-card img { display:block; width:100%; aspect-ratio:1 / 1; object-fit:cover; }
+    .live-post-card .post-copy { padding:16px; }
+    .live-post-card h3 { margin:0 0 5px; }
+    .live-post-card p { margin:0; color:var(--muted, #6f6a62); font-size:.9rem; }
+    .post-author { margin-top:12px !important; font-size:.76rem !important; text-transform:uppercase; letter-spacing:.08em; }
+    .empty-live { color:var(--muted, #6f6a62); }
+    @media (max-width:760px) { .account-name { display:none; } .form-grid, .live-post-grid { grid-template-columns:1fr; } .post-panel { padding:20px; } }
+  </style>
 </head>
 <body>
 <div class="shell">
   <header class="topbar">
     <a class="brand" href="index.html"><span class="brand-mark">K</span><span><strong>Kenechukwu</strong><small>for Mara</small></span></a>
     <nav class="desktop-nav" aria-label="Primary navigation"><a class="active" href="index.html">Gallery</a><a href="#poetry">Poetry</a><a href="#profile">Profile</a></nav>
-    <a class="sign-in" href="#gallery">Preview <span>↗</span></a>
+    <div class="account-bar"><span class="account-name" id="accountName"></span><button class="sign-in" id="authButton" type="button">Sign in <span>↗</span></button></div>
   </header>
   <main>
     <section class="hero">
-      <div><p class="eyebrow">BROWSER PREVIEW · STATIC GALLERY</p><h1>A living gallery<br><em>for Mara.</em></h1><p class="lede">A warm visual journal of light, joy, and the little frames worth keeping.</p><div class="hero-actions"><a class="button primary" href="#gallery">Explore the gallery <span>↓</span></a><a class="button ghost" href="#poetry">Read today’s verse</a></div></div>
+      <div><p class="eyebrow">BROWSER PREVIEW · FIREBASE CONNECTED</p><h1>A living gallery<br><em>for Mara.</em></h1><p class="lede">A warm visual journal of light, joy, and the little frames worth keeping.</p><div class="hero-actions"><a class="button primary" href="#gallery">Explore the gallery <span>↓</span></a><a class="button ghost" href="#poetry">Read today’s verse</a></div></div>
       <div class="hero-card"><img src="../public/assets/aistudio/IMG-20261222-WA0095_a108fbd5.jpg" alt="Mara in warm golden light"><span class="hero-card-label">Featured frame <b>✦</b></span></div>
+    </section>
+    <section class="post-panel" id="postPanel" hidden>
+      <p class="eyebrow">CREATOR MODE</p><h2>Post a new frame</h2>
+      <p>Signed-in posts are saved to the Kenechukwu Firebase gallery. Images are resized before upload to stay within the Firestore document limit.</p>
+      <form class="post-form" id="postForm">
+        <div class="form-grid"><label>Title <input name="title" maxlength="80" required placeholder="A beautiful moment"></label><label>Category <select name="category"><option value="DAILY">Daily</option><option value="PORTRAIT">Portrait</option><option value="ART">Art</option><option value="NATURE">Nature</option><option value="DESIGN">Design</option><option value="STREET">Street</option><option value="ARCHITECTURE">Architecture</option></select></label></div>
+        <label>Description <textarea name="description" maxlength="600" placeholder="Tell the story behind this frame…"></textarea></label>
+        <label>Picture <input name="image" type="file" accept="image/*" required></label>
+        <div class="form-actions"><button class="button primary" id="postButton" type="submit">Publish frame</button><span class="form-status" id="formStatus" role="status"></span></div>
+      </form>
+    </section>
+    <section class="live-posts" id="livePosts" hidden>
+      <div class="section-heading"><div><p class="eyebrow">FROM THE COMMUNITY</p><h2>New frames</h2></div><p class="section-note">Saved in Firestore,<br>shown to signed-in viewers.</p></div>
+      <div class="live-post-grid" id="livePostGrid"></div><p class="empty-live" id="emptyLive">No published frames yet.</p>
     </section>
     <section class="gallery-section" id="gallery">
       <div class="section-heading"><div><p class="eyebrow">THE COLLECTION</p><h2>Frames with a story</h2></div><p class="section-note">A simple HTML preview,<br>made to be revisited.</p></div>
@@ -34,9 +77,24 @@
       </div>
     </section>
     <section class="poetry" id="poetry"><div><p class="eyebrow">DAILY LOVE VERSE</p><h2>For the light<br>you bring.</h2></div><blockquote>“Some people arrive<br>and make the whole world<br>feel softer.”</blockquote><span class="verse-date">22 · 12 · 2026 <b>✦</b></span></section>
-    <section class="preview-note"><span class="note-icon">✦</span><div><strong>This is a browser preview</strong><p>This static page mirrors the gallery. Sign-in, Firestore, posting, chat, and viewer auditing remain in the Android app.</p></div></section>
+    <section class="preview-note"><span class="note-icon">✦</span><div><strong>This is a browser preview</strong><p>Google sign-in and Firestore posting are connected. The Android app remains the full experience with chat, viewer auditing, and restricted posts.</p></div></section>
   </main>
   <footer id="profile"><span>Made with love by Kenechukwu.</span><span>Mara edition · HTML preview</span></footer>
 </div>
+<script type="module">
+  import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
+  import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+  import { collection, doc, getFirestore, limit, onSnapshot, query, serverTimestamp, setDoc, where } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+  const firebaseConfig = { apiKey:'AIzaSyCS460AWiT-vG9E9-idJ35ybgggmJXsvUA', authDomain:'gen-lang-client-0927879409.firebaseapp.com', projectId:'gen-lang-client-0927879409', storageBucket:'gen-lang-client-0927879409.firebasestorage.app', messagingSenderId:'10458234000', appId:'1:10458234000:web:3087390a6107d924d8ec15' };
+  const app = initializeApp(firebaseConfig); const auth = getAuth(app); const db = getFirestore(app, 'ai-studio-android-kira-bba4c0a3-8ac0-4ac9-80a2-ff9b80c3a608'); const provider = new GoogleAuthProvider();
+  const authButton=document.querySelector('#authButton'), accountName=document.querySelector('#accountName'), postPanel=document.querySelector('#postPanel'), postForm=document.querySelector('#postForm'), postButton=document.querySelector('#postButton'), formStatus=document.querySelector('#formStatus'), livePosts=document.querySelector('#livePosts'), livePostGrid=document.querySelector('#livePostGrid'), emptyLive=document.querySelector('#emptyLive');
+  authButton.addEventListener('click', async () => { try { if (auth.currentUser) await signOut(auth); else await signInWithPopup(auth, provider); } catch (error) { formStatus.textContent=error.message || 'Sign-in was not completed.'; formStatus.className='form-status error'; } });
+  onAuthStateChanged(auth, (user) => { const signedIn=Boolean(user); authButton.innerHTML=signedIn ? 'Sign out <span>↗</span>' : 'Sign in <span>↗</span>'; accountName.textContent=signedIn ? (user.displayName || user.email || 'Signed in') : ''; postPanel.hidden=!signedIn; if (!signedIn) formStatus.textContent=''; });
+  function fileToDataUrl(file) { return new Promise((resolve,reject) => { const reader=new FileReader(); reader.onerror=()=>reject(new Error('Could not read that image.')); reader.onload=()=>{ const image=new Image(); image.onerror=()=>reject(new Error('That file is not a supported image.')); image.onload=()=>{ const maxSide=1200, scale=Math.min(1,maxSide/Math.max(image.width,image.height)), canvas=document.createElement('canvas'); canvas.width=Math.max(1,Math.round(image.width*scale)); canvas.height=Math.max(1,Math.round(image.height*scale)); canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height); let quality=.82; const compress=()=>canvas.toBlob((blob)=>{ if(!blob)return reject(new Error('Could not prepare that image.')); if(blob.size>390000&&quality>.45){quality-=.08;compress();return;} const output=new FileReader(); output.onload=()=>resolve({dataUrl:output.result,aspectRatio:canvas.width/canvas.height}); output.onerror=()=>reject(new Error('Could not prepare that image.')); output.readAsDataURL(blob); },'image/jpeg',quality); compress(); }; image.src=reader.result; }; reader.readAsDataURL(file); }); }
+  postForm.addEventListener('submit', async (event) => { event.preventDefault(); const user=auth.currentUser, form=new FormData(postForm), file=form.get('image'); if(!user){formStatus.textContent='Sign in before publishing.';formStatus.className='form-status error';return;} if(!(file instanceof File)||!file.type.startsWith('image/')){formStatus.textContent='Choose an image first.';formStatus.className='form-status error';return;} postButton.disabled=true; formStatus.textContent='Preparing and saving the frame…'; formStatus.className='form-status'; try { const prepared=await fileToDataUrl(file), postRef=doc(collection(db,'posts')), authorName=(user.displayName||user.email||'Creator').trim().slice(0,80), payload={authorId:user.uid,authorName,title:String(form.get('title')||'Untitled Frame').trim().slice(0,80),description:String(form.get('description')||'').trim().slice(0,600),category:String(form.get('category')||'DAILY'),filter:'ORIGINAL',imageData:prepared.dataUrl,aspectRatio:Math.min(2.5,Math.max(.4,prepared.aspectRatio)),visibility:'PUBLIC',allowedViewerIds:[],likeCount:0,commentCount:0,viewCount:0,createdAt:serverTimestamp(),updatedAt:serverTimestamp()}; if(user.photoURL&&user.photoURL.startsWith('https://'))payload.authorPhotoUrl=user.photoURL.slice(0,500); await setDoc(postRef,payload); postForm.reset(); formStatus.textContent='Published. It is now in the Firestore gallery.'; formStatus.className='form-status success'; } catch(error) { formStatus.textContent=error.code==='permission-denied'?'Firebase rejected this post. Check that you are signed in.':(error.message||'Could not publish that frame.'); formStatus.className='form-status error'; } finally { postButton.disabled=false; } });
+  function escapeHtml(value) { return String(value).replace(/[&<>'"]/g,(character)=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[character])); }
+  function renderLivePosts(snapshot) { const posts=snapshot.docs.map((item)=>({id:item.id,...item.data()})); posts.sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0)); livePostGrid.innerHTML=posts.map((post)=>`<article class="live-post-card"><img src="${post.imageData}" alt="${escapeHtml(post.title||'Gallery frame')}"><div class="post-copy"><h3>${escapeHtml(post.title||'Untitled Frame')}</h3><p>${escapeHtml(post.description||'')}</p><p class="post-author">${escapeHtml(post.authorName||'Creator')}</p></div></article>`).join(''); emptyLive.hidden=posts.length>0; livePosts.hidden=false; }
+  onSnapshot(query(collection(db,'posts'),where('visibility','==','PUBLIC'),limit(50)),renderLivePosts,(error)=>{ console.warn('Firestore gallery unavailable:',error); livePosts.hidden=false; emptyLive.textContent='Sign in to load live Firestore frames.'; });
+</script>
 </body>
 </html>
