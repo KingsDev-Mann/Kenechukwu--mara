@@ -1,0 +1,91 @@
+{
+  "appName": "Kenechukwu",
+  "databaseId": "ai-studio-android-kira-bba4c0a3-8ac0-4ac9-80a2-ff9b80c3a608",
+  "collections": {
+    "users": {
+      "path": "/users/{userId}",
+      "description": "Private user profiles isolated per authenticated Google account.",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "email": { "type": "string", "maxLength": 120, "optional": true },
+        "photoUrl": { "type": "string", "maxLength": 500, "pattern": "^https://.*", "optional": true },
+        "craft": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "bio": { "type": "string", "maxLength": 180, "optional": true },
+        "createdAt": { "type": "timestamp" },
+        "updatedAt": { "type": "timestamp" }
+      },
+      "subcollections": {
+        "likedPosts": {
+          "path": "/users/{userId}/likedPosts/{postId}",
+          "description": "Mirror of posts liked by this user for instant heart states.",
+          "properties": {
+            "postId": { "type": "string" },
+            "likedAt": { "type": "timestamp" }
+          }
+        }
+      }
+    },
+    "posts": {
+      "path": "/posts/{postId}",
+      "description": "Gallery frames with filters, timestamps, visibility controls, and engagement counters.",
+      "properties": {
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "authorPhotoUrl": { "type": "string", "maxLength": 500, "pattern": "^https://.*", "optional": true },
+        "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 600 },
+        "category": { "enum": ["ARCHITECTURE", "NATURE", "PORTRAIT", "STREET", "DESIGN", "ART", "DAILY"] },
+        "filter": { "enum": ["ORIGINAL", "WARM_FILM", "NOIR", "GOLDEN", "SAGE", "SEPIA", "VINTAGE"] },
+        "imageData": { "type": "string", "maxLength": 550000, "optional": true },
+        "bundledResKey": {
+          "enum": [
+            "mara_terracotta", "mara_rust_chic", "mara_black_dress", "mara_cobalt",
+            "mara_floral", "mara_soft_glow", "mara_serene", "mara_puffs",
+            "mara_striped_turn", "mara_blue_stripe", "mara_denim_smile", "mara_doorway"
+          ],
+          "optional": true
+        },
+        "aspectRatio": { "type": "number", "minimum": 0.4, "maximum": 2.5 },
+        "visibility": { "enum": ["PUBLIC", "RESTRICTED", "PRIVATE"] },
+        "allowedViewerIds": { "type": "array", "maxItems": 50 },
+        "likeCount": { "type": "integer", "minimum": 0 },
+        "commentCount": { "type": "integer", "minimum": 0 },
+        "viewCount": { "type": "integer", "minimum": 0 },
+        "createdAt": { "type": "timestamp" },
+        "updatedAt": { "type": "timestamp" }
+      },
+      "subcollections": {
+        "likes": {
+          "path": "/posts/{postId}/likes/{likeUid}",
+          "properties": {
+            "userId": { "type": "string" },
+            "createdAt": { "type": "timestamp" }
+          }
+        },
+        "comments": {
+          "path": "/posts/{postId}/comments/{commentId}",
+          "description": "Chat-style comments enabling direct conversation with image authors.",
+          "properties": {
+            "authorId": { "type": "string" },
+            "authorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+            "authorPhotoUrl": { "type": "string", "maxLength": 500, "optional": true },
+            "text": { "type": "string", "minLength": 1, "maxLength": 600 },
+            "authorReply": { "type": "boolean" },
+            "createdAt": { "type": "timestamp" }
+          }
+        },
+        "views": {
+          "path": "/posts/{postId}/views/{viewerUid}",
+          "description": "Publisher-only viewer audit log recording timestamped views.",
+          "properties": {
+            "viewerId": { "type": "string" },
+            "viewerName": { "type": "string", "minLength": 1, "maxLength": 80 },
+            "viewedAt": { "type": "timestamp" },
+            "viewCount": { "type": "integer", "minimum": 1 }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Kenechukwu",
+  "description": "Pinterest-style visual gallery with sortable collages, image filters, author chat comments, and publisher viewer auditing.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

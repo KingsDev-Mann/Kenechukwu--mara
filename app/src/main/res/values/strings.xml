@@ -1,0 +1,94 @@
+<resources>
+    <string name="app_name">Kenechukwu</string>
+    <string name="auth_eyebrow">CELEBRATING MARA</string>
+    <string name="auth_headline">A living gallery celebrating light, joy, and Mara</string>
+    <string name="auth_subtitle">Post filtered photographs in living collages, audit who views your work, and converse directly with authors in real-time chat threads.</string>
+    <string name="auth_feature_collage">Sortable masonry, editorial, grid &amp; timeline collages</string>
+    <string name="auth_feature_chat">Chat-style commenting directly with image authors</string>
+    <string name="auth_feature_audit">Publisher-audited visibility &amp; viewer access logs</string>
+    <string name="auth_google_button">Continue with Google</string>
+    <string name="auth_preview_button">Explore preview gallery</string>
+    <string name="auth_preview_hint">Browse locally without signing in</string>
+    <string name="auth_faq_link">FAQ &amp; About</string>
+
+    <string name="preview_banner_label">Preview mode · Local gallery only</string>
+    <string name="preview_banner_action">Sign in</string>
+
+    <string name="nav_gallery">Gallery</string>
+    <string name="nav_poetry">Poetry</string>
+    <string name="nav_studio">Studio</string>
+    <string name="nav_profile">Profile</string>
+
+    <string name="poetry_eyebrow">DAILY LOVE VERSE</string>
+    <string name="poetry_title">Poetry</string>
+    <string name="poetry_subtitle">A new short love poem reloads automatically every 24 hours.</string>
+    <string name="cd_share_poem">Share love poem</string>
+    <string name="cd_copy_poem">Copy love poem</string>
+    <string name="cd_favorite_poem">Save love poem</string>
+
+    <string name="fab_post_image">Post</string>
+    <string name="search_placeholder">Search images, authors, filters…</string>
+    <string name="empty_gallery_title">The gallery awaits your first frame</string>
+    <string name="empty_gallery_subtitle">Tap Post to upload a filtered photograph with a story and choose who can view it.</string>
+    <string name="empty_filtered_title">No matching frames</string>
+    <string name="empty_filtered_subtitle">Try another category, sort option, or clear your search.</string>
+
+    <string name="studio_title">Publisher Studio</string>
+    <string name="studio_subtitle">Manage your frames, audit viewer access, and revisit images you loved.</string>
+    <string name="studio_tab_published">My Frames</string>
+    <string name="studio_tab_liked">Liked</string>
+    <string name="studio_empty_published">You haven\'t published any frames yet.</string>
+    <string name="studio_empty_liked">Frames you heart across the gallery will appear here.</string>
+
+    <string name="profile_edit_button">Edit profile</string>
+    <string name="profile_faq_button">FAQ &amp; About Kenechukwu</string>
+    <string name="profile_sign_out">Sign out</string>
+    <string name="profile_exit_preview">Exit preview mode</string>
+    <string name="profile_stat_posts">Frames</string>
+    <string name="profile_stat_likes">Likes</string>
+    <string name="profile_stat_views">Views</string>
+    <string name="profile_stat_comments">Messages</string>
+
+    <string name="detail_open_chat">Chat with author</string>
+    <string name="detail_audit_viewers">Audit viewers</string>
+    <string name="detail_like_action">Like frame</string>
+    <string name="detail_unlike_action">Remove like</string>
+    <string name="detail_delete_post">Delete frame</string>
+    <string name="detail_visibility_label">Visibility</string>
+
+    <string name="chat_title">Author Chat</string>
+    <string name="chat_placeholder">Write a message to the author…</string>
+    <string name="chat_send">Send message</string>
+    <string name="chat_empty">Start the conversation. Ask about the lighting, story, or filter behind this frame.</string>
+
+    <string name="audit_title">Viewer Access &amp; Audit</string>
+    <string name="audit_subtitle">Control who can view this image and inspect timestamped viewer activity.</string>
+    <string name="audit_allowlist_label">Approved viewer User IDs</string>
+    <string name="audit_add_viewer_hint">Paste viewer User ID</string>
+    <string name="audit_log_title">Viewer audit log</string>
+    <string name="audit_log_empty">No recorded views yet. When someone opens this frame, their visit appears here.</string>
+
+    <string name="create_title">New Frame</string>
+    <string name="create_pick_photo">Choose photo</string>
+    <string name="create_change_photo">Change photo</string>
+    <string name="create_filter_label">Color filter</string>
+    <string name="create_title_hint">Frame title (e.g. Terracotta Morning)</string>
+    <string name="create_desc_hint">Share the story, mood, or moment behind this image…</string>
+    <string name="create_publish_button">Publish frame</string>
+
+    <string name="faq_title">FAQ &amp; About</string>
+    <string name="faq_mara_dedication">This application was made with the love of my life, Mara, in mind.</string>
+
+    <string name="cd_brand_logo">Kenechukwu logo</string>
+    <string name="cd_auth_hero">Collage of Mara smiling warmly across golden portraits</string>
+    <string name="cd_back">Go back</string>
+    <string name="cd_close">Close</string>
+    <string name="cd_clear_search">Clear search</string>
+    <string name="cd_delete_comment">Delete comment</string>
+    <string name="cd_layout_switcher">Switch collage layout</string>
+    <string name="cd_sort_frames">Sort frames</string>
+    <string name="cd_dedication_heart">Heart dedication</string>
+    <string name="cd_profile_avatar">Profile avatar</string>
+    <string name="cd_selected_photo">Selected photo preview</string>
+    <string name="cd_copy_uid">Copy User ID</string>
+</resources>
